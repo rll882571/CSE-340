@@ -10,5 +10,14 @@
     <strong>Partner Organization:</strong>
     <a href="/organization/<%= project.organization_id %>"><%= project.organization_name %></a>
   </p>
+
+  <% if (categories && categories.length > 0) { %>
+    <p>
+      <strong>Categories:</strong>
+      <% categories.forEach((category, index) => { %>
+        <a href="/category/<%= category.category_id %>" class="category-tag"><%= category.name %></a><%= index < categories.length - 1 ? ', ' : '' %>
+      <% }); %>
+    </p>
+  <% } %>
 </main>
 <%- include('partials/footer') %>

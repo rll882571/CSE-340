@@ -1,15 +1,56 @@
-import db from './db.js'
+import db from './db.js';
 
-const getAllCategories = async() => {
-    const query = `
-        SELECT *
-      FROM public.category
-      ORDER BY name ASC;
-    `;
+const getAllCategories = async () => {
+  const query = `
+    SELECT *
+    FROM public.category
+    ORDER BY name ASC;
+  `;
 
-    const result = await db.query(query);
+  const result = await db.query(query);
+  return result.rows;
+};
 
-    return result.rows;
-}
+const getCategoryById = async (id) => {
+  const query = `
+    SELECT category_id, name
+    FROM public.category
+    WHERE category_id = $1;
+  `;
 
-export {getAllCategories}
+  const result = await db.query(query, [id]);
+  return result.rows[0] || null;
+};
+
+const getCategoriesByProjectId = async (projectId) => {
+  const query = `
+    SELECT c.category_id, c.name
+    FROM public.category c
+    JOIN public.project_category pc ON c.category_id = pc.category_id
+    WHERE pc.project_id = $1
+    ORDER BY c.name ASC;
+  `;
+
+  const result = await db.query(query, [projectId]);
+  return result.rows;
+};
+
+const getProjectsByCategoryId = async (categoryId) => {
+  const query = `
+    SELECT p.project_id, p.organization_id, p.title, p.description, p.location, p.date
+    FROM public.project p
+    JOIN public.project_category pc ON p.project_id = pc.project_id
+    WHERE pc.category_id = $1
+    ORDER BY p.date ASC;
+  `;
+
+  const result = await db.query(query, [categoryId]);
+  return result.rows;
+};
+
+export {
+  getAllCategories,
+  getCategoryById,
+  getCategoriesByProjectId,
+  getProjectsByCategoryId
+};
