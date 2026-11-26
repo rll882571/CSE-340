@@ -18,6 +18,9 @@ const app = express();
 // ==========================================
 // 2. CONFIGURAÇÃO DE VIEWS E ARQUIVOS ESTÁTICOS
 // ==========================================
+
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.set('view engine', 'ejs');
