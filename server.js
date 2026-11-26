@@ -4,11 +4,14 @@
 import express from 'express';
 import { fileURLToPath } from 'url';
 import path from 'path';
+import session from 'express-session';
+import flash from './src/middleware/flash.js';
 import { testConnection } from './src/models/db.js';
 import router from './src/routes.js';
 
 const NODE_ENV = process.env.NODE_ENV?.toLowerCase() || 'production';
 const PORT = process.env.PORT || 3000;
+const SESSION_SECRET = process.env.SESSION_SECRET;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -16,9 +19,20 @@ const __dirname = path.dirname(__filename);
 const app = express();
 
 // ==========================================
-// 2. CONFIGURAÇÃO DE VIEWS E ARQUIVOS ESTÁTICOS
+// 2. SESSÃO E FLASH MESSAGES
 // ==========================================
+app.use(session({
+  secret: SESSION_SECRET,
+  resave: false,
+  saveUninitialized: true,
+  cookie: { maxAge: 60 * 60 * 1000 } // Session expires after 1 hour of inactivity
+}));
 
+app.use(flash);
+
+// ==========================================
+// 3. CONFIGURAÇÃO DE VIEWS E ARQUIVOS ESTÁTICOS
+// ==========================================
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
@@ -27,7 +41,7 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'src/views'));
 
 // ==========================================
-// 3. MIDDLEWARES GLOBAIS
+// 4. MIDDLEWARES GLOBAIS
 // ==========================================
 // Middleware 1: Registo de pedidos (logging)
 app.use((req, res, next) => {
@@ -44,14 +58,14 @@ app.use((req, res, next) => {
 });
 
 // ==========================================
-// 4. ROTAS DA APLICAÇÃO (CONTROLLERS ATUAIS)
+// 5. ROTAS DA APLICAÇÃO (CONTROLLERS ATUAIS)
 // ==========================================
 app.use(router);
 
 // ==========================================
-// 5. TRATAMENTO DE ERROS (404 E 500)
+// 6. TRATAMENTO DE ERROS (404 E 500)
 // ==========================================
-// Rota catch-all para apanhar páginas não encontradas (Passo 3 da atividade)
+// Rota catch-all para apanhar páginas não encontradas
 app.use((req, res, next) => {
   const err = new Error('Page Not Found');
   err.status = 404;
@@ -76,7 +90,7 @@ app.use((err, req, res, next) => {
 });
 
 // ==========================================
-// 6. INICIALIZAÇÃO DO SERVIDOR
+// 7. INICIALIZAÇÃO DO SERVIDOR
 // ==========================================
 app.listen(PORT, async () => {
   try {
