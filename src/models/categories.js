@@ -74,5 +74,7 @@ export {
   getAllCategories,
   getCategoryById,
   getCategoriesByProjectId,
-  getProjectsByCategoryId
+  getProjectsByCategoryId,
+  updateCategoryAssignments,
+  assignCategoryToProject
 };

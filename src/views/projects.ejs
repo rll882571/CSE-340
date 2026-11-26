@@ -1,24 +1,25 @@
 <%- include('partials/header') %>
-
 <main>
   <h1><%= title %></h1>
 
-  <h2>Upcoming Service Projects</h2>
+  <h2><%= project.title %></h2>
+  <p><strong>Description:</strong> <%= project.description %></p>
+  <p><strong>Date:</strong> <%= new Date(project.date).toDateString() %></p>
+  <p><strong>Location:</strong> <%= project.location %></p>
+  <p>
+    <strong>Partner Organization:</strong>
+    <a href="/organization/<%= project.organization_id %>"><%= project.organization_name %></a>
+  </p>
 
-  <ul>
-    <% projects.forEach(project => { %>
-      <li>
-        <%= project.date.toLocaleDateString('en-US', {
-          month: 'short',
-          day: 'numeric',
-          year: 'numeric'
-        }) %>:
-        <a href="/project/<%= project.project_id %>"><%= project.title %></a>
-        (<a href="/organization/<%= project.organization_id %>"><%= project.organization_name %></a>)
-      </li>
-    <% }); %>
-  </ul>
-  <p><a href="/new-project">Add a New Service Project</a></p>
+  <% if (categories && categories.length > 0) { %>
+    <p>
+      <strong>Categories:</strong>
+      <% categories.forEach((category, index) => { %>
+        <a href="/category/<%= category.category_id %>" class="category-tag"><%= category.name %></a><%= index < categories.length - 1 ? ', ' : '' %>
+      <% }); %>
+    </p>
+  <% } %>
+
+  <p><a href="/assign-categories/<%= project.project_id %>">Edit Categories</a></p>
 </main>
-
 <%- include('partials/footer') %>
