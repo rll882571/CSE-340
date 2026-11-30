@@ -67,3 +67,25 @@ INSERT INTO public.project_category (project_id, category_id) VALUES
     (6, 3), (7, 3), (8, 3), (9, 2), (9, 3),
     (10, 1), (11, 1), (12, 1), (13, 1), (14, 2), (15, 3)
 ON CONFLICT DO NOTHING;
+
+-- 5. TABELA DE ROLES (PERFIS DE ACESSO)
+CREATE TABLE IF NOT EXISTS public.roles (
+    role_id SERIAL PRIMARY KEY,
+    role_name VARCHAR(50) UNIQUE NOT NULL,
+    role_description TEXT
+);
+
+INSERT INTO public.roles (role_name, role_description) VALUES 
+    ('user', 'Standard user with basic access'),
+    ('admin', 'Administrator with full system access')
+ON CONFLICT (role_name) DO NOTHING;
+
+-- 6. TABELA DE UTILIZADORES (USERS)
+CREATE TABLE IF NOT EXISTS public.users (
+    user_id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role_id INTEGER REFERENCES public.roles(role_id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
