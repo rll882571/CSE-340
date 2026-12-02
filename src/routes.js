@@ -12,6 +12,8 @@ import {
 import {
   showProjectsPage,
   showProjectDetailsPage,
+  processVolunteerSignup,
+  processVolunteerRemoval,
   showNewProjectForm,
   processNewProjectForm,
   showEditProjectForm,
@@ -82,5 +84,7 @@ router.post('/login', processLoginForm);
 router.get('/logout', processLogout);
 router.get('/dashboard', requireLogin, showDashboard);
 router.get('/users', requireLogin, requireRole('admin'), showUsersPage);
+router.get('/project/:id/volunteer', requireLogin, processVolunteerSignup);
+router.get('/project/:id/unvolunteer', requireLogin, processVolunteerRemoval);
 
 export default router;

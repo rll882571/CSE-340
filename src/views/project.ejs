@@ -24,5 +24,15 @@
     <a href="/edit-project/<%= project.project_id %>">Edit Project</a> |
     <a href="/assign-categories/<%= project.project_id %>">Edit Categories</a>
   </p>
+  <% if (user) { %>
+  <section class="volunteer-section">
+    <% if (isVolunteering) { %>
+      <p><strong>You are volunteering for this project.</strong></p>
+      <p><a href="/project/<%= project.project_id %>/unvolunteer">Remove yourself as a volunteer</a></p>
+    <% } else { %>
+      <p><a href="/project/<%= project.project_id %>/volunteer">Volunteer for this project</a></p>
+    <% } %>
+  </section>
+<% } %>
 </main>
 <%- include('partials/footer') %>

@@ -89,3 +89,10 @@ CREATE TABLE IF NOT EXISTS public.users (
     role_id INTEGER REFERENCES public.roles(role_id),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+-- 7. TABELA DE VOLUNTÁRIOS POR PROJETO (M:N)
+CREATE TABLE IF NOT EXISTS public.project_volunteers (
+    user_id INTEGER NOT NULL REFERENCES public.users(user_id) ON DELETE CASCADE,
+    project_id INTEGER NOT NULL REFERENCES public.project(project_id) ON DELETE CASCADE,
+    volunteered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, project_id)
+);

@@ -7,6 +7,11 @@ import {
 } from '../models/projects.js';
 import { getCategoriesByProjectId } from '../models/categories.js';
 import { getAllOrganizations } from '../models/organizations.js';
+import {
+  addVolunteer,
+  removeVolunteer,
+  isUserVolunteering
+} from '../models/volunteers.js';
 
 const NUMBER_OF_UPCOMING_PROJECTS = 5;
 
@@ -41,8 +46,48 @@ const showProjectDetailsPage = async (req, res) => {
   const projectId = req.params.id;
   const project = await getProjectDetails(projectId);
   const categories = await getCategoriesByProjectId(projectId);
+
+  let isVolunteering = false;
+  if (req.session && req.session.user) {
+    isVolunteering = await isUserVolunteering(req.session.user.user_id, projectId);
+  }
+
   const title = 'Service Project Details';
-  res.render('project', { title, project, categories });
+  res.render('project', { title, project, categories, isVolunteering });
+};
+
+const processVolunteerSignup = async (req, res) => {
+  const projectId = req.params.id;
+  const userId = req.session.user.user_id;
+
+  try {
+    await addVolunteer(userId, projectId);
+    req.flash('success', 'You have signed up to volunteer for this project!');
+  } catch (error) {
+    console.error('Error signing up as volunteer:', error);
+    req.flash('error', 'There was an error signing up to volunteer.');
+  }
+
+  res.redirect(`/project/${projectId}`);
+};
+
+const processVolunteerRemoval = async (req, res) => {
+  const projectId = req.params.id;
+  const userId = req.session.user.user_id;
+
+  try {
+    await removeVolunteer(userId, projectId);
+    req.flash('success', 'You have been removed as a volunteer for this project.');
+  } catch (error) {
+    console.error('Error removing volunteer:', error);
+    req.flash('error', 'There was an error removing your volunteer signup.');
+  }
+
+  const referer = req.get('Referrer');
+  if (referer && referer.includes('/dashboard')) {
+    return res.redirect('/dashboard');
+  }
+  res.redirect(`/project/${projectId}`);
 };
 
 const showNewProjectForm = async (req, res) => {
@@ -111,6 +156,8 @@ const processEditProjectForm = async (req, res) => {
 export {
   showProjectsPage,
   showProjectDetailsPage,
+  processVolunteerSignup,
+  processVolunteerRemoval,
   showNewProjectForm,
   processNewProjectForm,
   showEditProjectForm,

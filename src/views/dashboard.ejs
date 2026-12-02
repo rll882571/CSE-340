@@ -1,0 +1,29 @@
+﻿<%- include('partials/header') %>
+<main>
+  <h1><%= title %></h1>
+  <p>Welcome, <%= name %>!</p>
+  <p>Email: <%= email %></p>
+
+  <% if (user && user.role_name === 'admin') { %>
+    <p><a href="/users">View All Registered Users</a></p>
+  <% } %>
+
+  <section class="volunteered-projects">
+    <h2>Projects You Have Volunteered For</h2>
+    <% if (volunteeredProjects && volunteeredProjects.length > 0) { %>
+      <ul>
+        <% volunteeredProjects.forEach(project => { %>
+          <li>
+            <strong><a href="/project/<%= project.project_id %>"><%= project.title %></a></strong>
+            — <%= new Date(project.date).toDateString() %>
+            (<%= project.organization_name %>)
+            | <a href="/project/<%= project.project_id %>/unvolunteer">Remove</a>
+          </li>
+        <% }); %>
+      </ul>
+    <% } else { %>
+      <p>You have not volunteered for any projects yet. Browse <a href="/projects">upcoming projects</a> to get involved!</p>
+    <% } %>
+  </section>
+</main>
+<%- include('partials/footer') %>
