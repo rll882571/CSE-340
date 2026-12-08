@@ -1,4 +1,4 @@
-<%- include('partials/header') %>
+﻿<%- include('partials/header') %>
 <main>
   <h1><%= title %></h1>
 
@@ -20,10 +20,12 @@
     </p>
   <% } %>
 
-  <p>
+  <% if (user && user.role_name === 'admin') { %>
+    <p>
     <a href="/edit-project/<%= project.project_id %>">Edit Project</a> |
     <a href="/assign-categories/<%= project.project_id %>">Edit Categories</a>
   </p>
+  <% } %>
   <% if (user) { %>
   <section class="volunteer-section">
     <% if (isVolunteering) { %>
